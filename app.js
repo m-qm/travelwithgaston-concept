@@ -121,16 +121,25 @@ if (grid) {
     }
   }
 
+  function revealAnchor() {
+    const first = grid.querySelector(".card");
+    if (first) return first;
+    if (!emptyEl.hidden) return emptyEl;
+    return head;
+  }
+
   function reveal() {
     if (!head) return;
+    const anchor = revealAnchor();
+    if (!anchor) return;
     const barEl = document.querySelector(".bar");
     const toolbarEl = document.querySelector(".toolbar");
     const guard = (barEl ? barEl.offsetHeight : 64) + (toolbarEl ? toolbarEl.offsetHeight : 0) + 16;
-    const rect = head.getBoundingClientRect();
+    const rect = anchor.getBoundingClientRect();
     const vh = window.innerHeight;
-    // Already whole on screen: leave the page exactly where it is.
+    // The first result is already whole on screen: leave the page exactly where it is.
     if (rect.top >= guard && rect.bottom <= vh - 8) return;
-    // The block is above the sticky header, so the reader has already gone past it.
+    // It sits above the sticky header, so the reader has already gone past it.
     // Never pull the page back up.
     if (rect.top < guard) return;
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
@@ -138,6 +147,7 @@ if (grid) {
     if (target <= window.scrollY + 2) return;
     window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
   }
+
 
   let scrollTimer = null;
 
