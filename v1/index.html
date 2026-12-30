@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Travel with Gastón — concept</title>
+<meta name="description" content="A simpler way to find the hotel: one page, a real search, and the perks that come with booking through Gonzalo Gastón.">
+<link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar" id="bar">
+  <div class="wrap bar-in">
+    <a class="wordmark" href="#top">Travel with Gastón</a>
+    <nav class="bar-nav">
+      <a href="#collection">Hotels</a>
+      <a href="#how">How it works</a>
+      <a class="btn btn-sm" href="https://travelwithgaston.com/membership-faq">Join</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img class="hero-img" src="img/hero.webp" width="1600" height="833" alt="The terrace at Hotel Hermitage Monte-Carlo, above the Mediterranean" fetchpriority="high">
+    <div class="hero-shade"></div>
+    <div class="wrap hero-in">
+      <p class="eyebrow">Luxury travel, booked by a person</p>
+      <h1>The hotels<br>worth the trip.</h1>
+      <p class="lede">Gonzalo Gastón has spent ten years inside the world's best hotels: as a guest, as a mystery inspector, as a travel blogger. He books them for you with member rates and the perks that never show up online.</p>
+
+      <form class="search" id="search" role="search" onsubmit="return false">
+        <label for="q">Where are you going?</label>
+        <div class="field">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" name="q" type="search" placeholder="City or hotel" autocomplete="off" spellcheck="false">
+          <button class="clear" id="clear" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
+        <div class="chips" id="chips" aria-label="Popular cities">
+          <button type="button" data-city="Paris">Paris</button>
+          <button type="button" data-city="London">London</button>
+          <button type="button" data-city="Milan">Milan</button>
+          <button type="button" data-city="New York">New York</button>
+          <button type="button" data-city="Ibiza">Ibiza</button>
+          <button type="button" data-city="Monte Carlo">Monte-Carlo</button>
+          <button type="button" data-city="Tel Aviv">Tel Aviv</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="collection" id="collection">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Gaston recommends</h2>
+        <p class="count" id="count" aria-live="polite">15 hotels</p>
+      </div>
+      <p class="sec-sub">Fifteen hotels, chosen one by one. Search a city, or ask Gonzalo for somewhere that isn't here yet.</p>
+      <ul class="grid" id="grid"></ul>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+  </section>
+
+  <section class="perks">
+    <div class="wrap">
+      <h2>What comes with it</h2>
+      <ul class="perk-grid">
+        <li>
+          <h3>A better rate</h3>
+          <p>Member and preferential rates, with the same cancellation terms as booking the hotel direct.</p>
+        </li>
+        <li>
+          <h3>The extras that matter</h3>
+          <p>Breakfast for two, hotel credit, a room upgrade when the hotel has one free.</p>
+        </li>
+        <li>
+          <h3>One person</h3>
+          <p>Gonzalo answers. No call centre, no queue, no app to learn.</p>
+        </li>
+        <li>
+          <h3>Before and during</h3>
+          <p>He checks the room and the transfer, and he's reachable while you're away.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="who">
+    <div class="wrap who-in">
+      <h2>Who books it</h2>
+      <div class="who-text">
+        <p>Gonzalo grew up around luxury hotels and has lived in seven countries. He spent a decade in tech at Google and TikTok, inspected hotels as a mystery inspector, wrote about them as <span class="nowrap">@gonzalogastons</span>, and reached the final of <em>The Apprentice: One Championship Edition</em> as one of the world's best luxury travel bloggers.</p>
+        <p>The hotels on this page are the ones he knows personally. That is the whole point: someone who has slept in the room telling you which one to take.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Tell him where and when</h3>
+          <p>A city, a few dates, who's coming. A message is enough.</p>
+        </li>
+        <li>
+          <h3>He comes back with the room</h3>
+          <p>The rate, the perks, and the room he would pick for you.</p>
+        </li>
+        <li>
+          <h3>You confirm, he handles the hotel</h3>
+          <p>Nothing to chase, and he stays reachable for the whole stay.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap closing-in">
+      <h2>Tell Gonzalo where you're going.</h2>
+      <p>Rates move every day, so there are none on this page. He sends you the real one, with the perks, for the dates you want.</p>
+      <a class="btn btn-lg" href="https://travelwithgaston.com/membership-faq">Join the club</a>
+      <p class="fine">Membership opens the member rates. You can read the terms on his site.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Concept page, December 2026. Not the live site.</p>
+    <p>Hotels, perks and photographs come from travelwithgaston.com, which runs on the Little Emperors platform.</p>
+  </div>
+</footer>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>
