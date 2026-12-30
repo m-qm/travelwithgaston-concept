@@ -28,6 +28,7 @@ const input = document.getElementById("q");
 const clearBtn = document.getElementById("clear");
 const chips = document.getElementById("chips");
 const bar = document.getElementById("bar");
+const section = document.getElementById("collection");
 
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -77,7 +78,17 @@ function render(list, query) {
   }
 }
 
-function apply(raw) {
+let scrollTimer = null;
+
+/* After a search the results sit below the fold: take the page there, smoothly,
+   and leave the section heading clear of the fixed bar. */
+function revealResults() {
+  const top = section.getBoundingClientRect().top + window.scrollY - 84;
+  if (window.scrollY >= top - 60) return;
+  window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" });
+}
+
+function apply(raw, opts) {
   const q = raw.trim();
   const needle = fold(q);
   const list = needle ? HOTELS.filter((h) => haystack(h).includes(needle)) : HOTELS;
@@ -86,9 +97,14 @@ function apply(raw) {
   chips.querySelectorAll("button").forEach((b) => {
     b.setAttribute("aria-pressed", String(needle !== "" && fold(b.dataset.city).startsWith(needle)));
   });
+
+  if (opts && opts.reveal) {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(revealResults, opts.immediate ? 0 : 420);
+  }
 }
 
-input.addEventListener("input", () => apply(input.value));
+input.addEventListener("input", () => apply(input.value, { reveal: true }));
 clearBtn.addEventListener("click", () => { input.value = ""; apply(""); input.focus(); });
 
 chips.addEventListener("click", (e) => {
@@ -96,7 +112,7 @@ chips.addEventListener("click", (e) => {
   if (!b) return;
   const same = fold(b.dataset.city) === fold(input.value.trim());
   input.value = same ? "" : b.dataset.city;
-  apply(input.value);
+  apply(input.value, { reveal: true, immediate: true });
 });
 
 const onScroll = () => { bar.classList.toggle("solid", window.scrollY > 40); };
