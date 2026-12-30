@@ -91,7 +91,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .chips button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 
 /* ---------- collection ---------- */
-.collection{padding:76px 0 0}
+.collection{padding:76px 0 0;scroll-margin-top:84px}
 @media(min-width:768px){.collection{padding:110px 0 0}}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}
 h2{font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.02;letter-spacing:-.01em}
