@@ -1,4 +1,4 @@
-/* Concept page: one static list, filtered in the browser. No API, no framework. */
+/* Travel with Gastón, concept v2. Static data, filtered in the browser. */
 
 const HOTELS = [
   { id: 592,   name: "Hotel Le Royal Monceau, Raffles Paris", city: "Paris", country: "France", img: "royalmonceau", since: "1928", perks: ["Room upgrade"] },
@@ -21,103 +21,127 @@ const HOTELS = [
   { id: 30,    name: "The Norman Tel Aviv",                   city: "Tel Aviv", country: "Israel", img: "norman",         since: "2014", perks: ["Preferential rate", "Breakfast for two", "Early check-in"] }
 ];
 
-const grid = document.getElementById("grid");
-const countEl = document.getElementById("count");
-const emptyEl = document.getElementById("empty");
-const input = document.getElementById("q");
-const clearBtn = document.getElementById("clear");
-const chips = document.getElementById("chips");
-const bar = document.getElementById("bar");
-const section = document.getElementById("collection");
+const CITIES = ["Paris", "London", "Milan", "New York", "Ibiza", "Monte Carlo", "Tel Aviv"];
 
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-function haystack(h) {
-  return fold([h.name, h.city, h.country, ...h.perks].join(" "));
-}
-
-function card(h) {
-  const li = document.createElement("li");
-  li.className = "card";
-  const a = document.createElement("a");
-  a.href = "https://travelwithgaston.com/hotels/" + h.id;
-  a.rel = "noopener";
-  a.innerHTML =
-    '<div class="card-img"><img src="img/' + h.img + '.webp" width="900" height="675" loading="lazy" decoding="async" alt="' + h.name.replace(/"/g, "&quot;") + '"></div>' +
-    '<p class="card-city">' + h.city + ", " + h.country + "</p>" +
-    '<h3 class="card-name">' + h.name + "</h3>" +
-    '<p class="card-perks">' + h.perks.slice(0,3).join(" · ") + "</p>" +
-    (h.since ? '<p class="card-since">Open since ' + h.since + "</p>" : "");
-  li.appendChild(a);
-  return li;
-}
-
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const io = (!reduced && "IntersectionObserver" in window)
-  ? new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -6% 0px" })
-  : null;
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function render(list, query) {
-  grid.textContent = "";
-  const frag = document.createDocumentFragment();
-  list.forEach((h) => frag.appendChild(card(h)));
-  grid.appendChild(frag);
-  const cards = grid.querySelectorAll(".card");
-  if (io) {
-    cards.forEach((c) => { c.classList.add("will-reveal"); io.observe(c); });
-    setTimeout(() => cards.forEach((c) => c.classList.add("in")), 1400);
-  }
-
-  countEl.textContent = list.length === 1 ? "1 hotel" : list.length + " hotels";
-  emptyEl.hidden = list.length > 0;
-  if (!list.length) {
-    emptyEl.innerHTML = "<strong>Nothing in " + query.replace(/[<>&]/g, "") + " yet.</strong> " +
-      "Gonzalo works with fifteen hotels and adds them by hand. Tell him where you are going and he will say what he has nearby, or find you something that is not on this page.";
-  }
+/* ---------- bar shadow ---------- */
+const bar = document.querySelector(".bar");
+if (bar) {
+  const onScroll = () => bar.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 }
 
-let scrollTimer = null;
-
-/* After a search the results sit below the fold: take the page there, smoothly,
-   and leave the section heading clear of the fixed bar. */
-function revealResults() {
-  const heading = section.querySelector("h2");
-  const top = heading.getBoundingClientRect().top + window.scrollY - 84;
-  if (window.scrollY >= top - 60) return;
-  window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" });
+/* ---------- home: search hands over to the hotels page ---------- */
+const homeForm = document.getElementById("hero-search");
+if (homeForm) {
+  homeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = document.getElementById("q").value.trim();
+    window.location.href = "hotels.html" + (v ? "?q=" + encodeURIComponent(v) : "");
+  });
 }
 
-function apply(raw, opts) {
-  const q = raw.trim();
-  const needle = fold(q);
-  const list = needle ? HOTELS.filter((h) => haystack(h).includes(needle)) : HOTELS;
-  render(list, q || "this city");
-  clearBtn.hidden = q.length === 0;
-  chips.querySelectorAll("button").forEach((b) => {
-    b.setAttribute("aria-pressed", String(needle !== "" && fold(b.dataset.city).startsWith(needle)));
+/* ---------- hotels page ---------- */
+const grid = document.getElementById("grid");
+if (grid) {
+  const input = document.getElementById("q");
+  const chips = document.getElementById("chips");
+  const countEl = document.getElementById("count");
+  const emptyEl = document.getElementById("empty");
+  const head = document.getElementById("results-head");
+
+  CITIES.forEach((city) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.city = city;
+    b.textContent = city;
+    b.setAttribute("aria-pressed", "false");
+    chips.appendChild(b);
   });
 
-  if (opts && opts.reveal) {
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(revealResults, opts.immediate ? 0 : 420);
+  function card(h) {
+    const li = document.createElement("li");
+    li.className = "card";
+    const a = document.createElement("a");
+    a.href = "https://travelwithgaston.com/hotels/" + h.id;
+    a.rel = "noopener";
+    a.innerHTML =
+      '<div class="card-img"><img src="img/' + h.img + '.webp" width="900" height="675" loading="lazy" decoding="async" alt="' + esc(h.name) + '"></div>' +
+      '<p class="card-city">' + esc(h.city) + ", " + esc(h.country) + "</p>" +
+      '<h3 class="card-name">' + esc(h.name) + "</h3>" +
+      '<p class="card-perks">' + h.perks.slice(0, 3).map(esc).join(" · ") + "</p>" +
+      (h.since ? '<p class="card-since">Open since ' + h.since + "</p>" : "");
+    li.appendChild(a);
+    return li;
   }
+
+  const io = (!reduced && "IntersectionObserver" in window)
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      }, { rootMargin: "0px 0px -6% 0px" })
+    : null;
+
+  function render(list, query) {
+    grid.textContent = "";
+    const frag = document.createDocumentFragment();
+    list.forEach((h) => frag.appendChild(card(h)));
+    grid.appendChild(frag);
+
+    const cards = grid.querySelectorAll(".card");
+    if (io) {
+      cards.forEach((c) => { c.classList.add("will-reveal"); io.observe(c); });
+      setTimeout(() => cards.forEach((c) => c.classList.add("in")), 1400);
+    }
+
+    countEl.textContent = list.length === 1 ? "1 hotel" : list.length + " hotels";
+    emptyEl.hidden = list.length > 0;
+    if (!list.length) {
+      emptyEl.innerHTML =
+        "<h3>Nothing in " + esc(query) + " yet.</h3>" +
+        "<p>Gonzalo works with fifteen hotels and adds them by hand. Tell him where you are going and he will say what he has nearby, or find you something that is not on this page.</p>" +
+        '<a class="btn btn-ghost" href="membership.html">Ask for a recommendation</a>';
+    }
+  }
+
+  function reveal() {
+    const top = head.getBoundingClientRect().top + window.scrollY - 140;
+    if (window.scrollY >= top - 40) return;
+    window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" });
+  }
+
+  let scrollTimer = null;
+
+  function apply(raw, opts) {
+    const q = (raw || "").trim();
+    const needle = fold(q);
+    const list = needle ? HOTELS.filter((h) => fold([h.name, h.city, h.country].join(" ")).includes(needle)) : HOTELS;
+    render(list, q || "this city");
+    chips.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("aria-pressed", String(needle !== "" && fold(b.dataset.city) === needle));
+    });
+    if (opts && opts.reveal) {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(reveal, opts.immediate ? 0 : 420);
+    }
+  }
+
+  input.addEventListener("input", () => apply(input.value, { reveal: true }));
+
+  chips.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-city]");
+    if (!b) return;
+    const same = fold(b.dataset.city) === fold(input.value.trim());
+    input.value = same ? "" : b.dataset.city;
+    apply(input.value, { reveal: true, immediate: true });
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const initial = params.get("q") || params.get("city") || "";
+  input.value = initial;
+  apply(initial);
 }
-
-input.addEventListener("input", () => apply(input.value, { reveal: true }));
-clearBtn.addEventListener("click", () => { input.value = ""; apply(""); input.focus(); });
-
-chips.addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-city]");
-  if (!b) return;
-  const same = fold(b.dataset.city) === fold(input.value.trim());
-  input.value = same ? "" : b.dataset.city;
-  apply(input.value, { reveal: true, immediate: true });
-});
-
-const onScroll = () => { bar.classList.toggle("solid", window.scrollY > 40); };
-window.addEventListener("scroll", onScroll, { passive: true });
-onScroll();
-
-apply("");
