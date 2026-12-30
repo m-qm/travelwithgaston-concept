@@ -83,7 +83,8 @@ let scrollTimer = null;
 /* After a search the results sit below the fold: take the page there, smoothly,
    and leave the section heading clear of the fixed bar. */
 function revealResults() {
-  const top = section.getBoundingClientRect().top + window.scrollY - 68;
+  const heading = section.querySelector("h2");
+  const top = heading.getBoundingClientRect().top + window.scrollY - 84;
   if (window.scrollY >= top - 60) return;
   window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" });
 }
