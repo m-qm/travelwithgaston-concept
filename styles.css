@@ -234,3 +234,6 @@ button{font:inherit;color:inherit}
   .feat img,.card-img img,.btn .arw{transition:none}
   .skel .card-img{animation:none}
 }
+
+.foot-base .credit{color:inherit;border-bottom:1px solid rgba(246,241,232,.16);transition:color .2s var(--ease),border-color .2s var(--ease)}
+.foot-base .credit:hover{color:rgba(246,241,232,.85);border-bottom-color:rgba(246,241,232,.4)}
