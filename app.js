@@ -24,6 +24,19 @@ const HOTELS = [
 const CITIES = ["Paris", "London", "Milan", "New York", "Ibiza", "Monte Carlo", "Tel Aviv"];
 
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const norm = (s) => fold(s).replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+/* The site is in English; people type in Spanish. Accept both. */
+const ALIASES = {
+  "Paris": ["paris", "parís"],
+  "London": ["london", "londres"],
+  "Milan": ["milan", "milán", "milano"],
+  "New York": ["new york", "nueva york", "nyc"],
+  "Ibiza": ["ibiza", "eivissa"],
+  "Monte Carlo": ["monte carlo", "montecarlo", "monaco", "mónaco"],
+  "Tel Aviv": ["tel aviv", "telaviv"]
+};
+const searchable = (h) => norm([h.name, h.country].concat(ALIASES[h.city] || [h.city]).join(" "));
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -118,11 +131,11 @@ if (grid) {
 
   function apply(raw, opts) {
     const q = (raw || "").trim();
-    const needle = fold(q);
-    const list = needle ? HOTELS.filter((h) => fold([h.name, h.city, h.country].join(" ")).includes(needle)) : HOTELS;
+    const needle = norm(q);
+    const list = needle ? HOTELS.filter((h) => searchable(h).includes(needle)) : HOTELS;
     render(list, q || "this city");
     chips.querySelectorAll("button").forEach((b) => {
-      b.setAttribute("aria-pressed", String(needle !== "" && fold(b.dataset.city) === needle));
+      b.setAttribute("aria-pressed", String(needle !== "" && norm(b.dataset.city) === needle));
     });
     if (opts && opts.reveal) {
       clearTimeout(scrollTimer);
@@ -135,7 +148,7 @@ if (grid) {
   chips.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-city]");
     if (!b) return;
-    const same = fold(b.dataset.city) === fold(input.value.trim());
+    const same = norm(b.dataset.city) === norm(input.value.trim());
     input.value = same ? "" : b.dataset.city;
     apply(input.value, { reveal: true, immediate: true });
   });
