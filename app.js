@@ -122,9 +122,21 @@ if (grid) {
   }
 
   function reveal() {
-    const top = head.getBoundingClientRect().top + window.scrollY - 140;
-    if (window.scrollY >= top - 40) return;
-    window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" });
+    if (!head) return;
+    const barEl = document.querySelector(".bar");
+    const toolbarEl = document.querySelector(".toolbar");
+    const guard = (barEl ? barEl.offsetHeight : 64) + (toolbarEl ? toolbarEl.offsetHeight : 0) + 16;
+    const rect = head.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // Already whole on screen: leave the page exactly where it is.
+    if (rect.top >= guard && rect.bottom <= vh - 8) return;
+    // The block is above the sticky header, so the reader has already gone past it.
+    // Never pull the page back up.
+    if (rect.top < guard) return;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    const target = Math.min(rect.top + window.scrollY - guard, maxScroll);
+    if (target <= window.scrollY + 2) return;
+    window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
   }
 
   let scrollTimer = null;
